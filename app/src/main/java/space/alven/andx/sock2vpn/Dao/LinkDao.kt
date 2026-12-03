@@ -1,0 +1,26 @@
+package space.alven.andx.sock2vpn.Dao
+
+import androidx.room3.Dao
+import androidx.room3.Query
+import kotlinx.coroutines.flow.Flow
+import space.alven.andx.sock2vpn.Dao.DBT.Link
+
+@Dao
+interface LinkDao {
+
+    @Query("""
+        UPDATE Link
+        SET name = :name
+        WHERE id = :id
+    """)
+    suspend fun updateName(
+        id: Int,
+        name: String
+    );
+
+    @Query("SELECT * FROM Link WHERE id = :id")
+    fun observeLink(id: Int): Flow<Link?>;
+
+    @Query("SELECT * FROM Link")
+    fun fetchLink(): Flow<Link?>;
+}

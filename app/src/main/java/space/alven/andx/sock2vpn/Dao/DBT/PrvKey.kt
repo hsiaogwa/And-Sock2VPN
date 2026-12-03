@@ -1,11 +1,12 @@
 package space.alven.andx.sock2vpn.Dao.DBT
 
-import android.net.Uri
 import androidx.room3.Entity
 import androidx.room3.PrimaryKey
 
-@Entity()
-data class FKey(
+@Entity(
+    tableName = "PrvKey"
+)
+data class PrvKey(
 
     @PrimaryKey(autoGenerate = true)
     var id: Int,
@@ -13,4 +14,8 @@ data class FKey(
     var name: String,
 
     var uri: String,
+
+    var date: Int,
+
+    var del: Boolean = false,
 )

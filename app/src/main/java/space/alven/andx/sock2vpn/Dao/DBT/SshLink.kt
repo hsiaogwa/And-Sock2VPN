@@ -1,6 +1,5 @@
 package space.alven.andx.sock2vpn.Dao.DBT
 
-import android.net.Uri
 import androidx.room3.Entity
 import androidx.room3.ForeignKey
 import androidx.room3.PrimaryKey
@@ -15,7 +14,7 @@ import androidx.room3.PrimaryKey
             onDelete = ForeignKey.CASCADE
         ),
         ForeignKey(
-            entity = FKey::class,
+            entity = PrvKey::class,
             parentColumns = ["uri"],
             childColumns = ["privateKeyUri"],
             onDelete = ForeignKey.CASCADE
@@ -26,7 +25,7 @@ data class SshLink(
     @PrimaryKey
     var id: Int = 0,
 
-    var host: String,
+    var host: Int,
     var port: Int = 22,
     var user: String,
     var pwd: String? = null,

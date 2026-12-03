@@ -51,9 +51,8 @@ class MainActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbar);
 
         // bind view pager adapter
-        val main_container: ViewPager2 = this.findViewById<ViewPager2>(R.id.main_container);
-        main_container.adapter = MainAdapter();
-        main_container.setCurrentItem(1, false);
+        binding.mainContainer.adapter = MainAdapter();
+        binding.mainContainer.setCurrentItem(1, false);
 
         // bind floating button event
         binding.fab.setOnClickListener { view ->
@@ -97,14 +96,14 @@ class MainActivity : AppCompatActivity() {
                 .StartActivityForResult()
         ) {
             if (it.resultCode == RESULT_OK) {
-                autolnk();
+                // TOFIX autolnk(this.binding.homeSwitch);
             }
         }
     private var pendingLink: SshLnkConf? = null
 
     private fun autolnk(v: View) {
-        var vpnService: SshVpnService; // TODO bind btn n load conf
-        val link : LnkConf = ;/* 取得你的 SshLnkConf */
+/*        var vpnService: SshVpnService; // TODO bind btn n load conf
+        val link : LnkConf = null;*//* TODO 取得你的 SshLnkConf *//*
         pendingLink = link;
 
         val permissionIntent = VpnService.prepare(this)
@@ -112,7 +111,7 @@ class MainActivity : AppCompatActivity() {
             vpnPermissionLauncher.launch(permissionIntent)
         } else {
             vpnService?.startTunnel(link);
-        }
+        }*/
 
     }
 

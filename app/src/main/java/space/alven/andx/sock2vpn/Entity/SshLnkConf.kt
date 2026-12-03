@@ -1,13 +1,23 @@
 package space.alven.andx.sock2vpn.Entity
 
-import android.net.Uri
-import androidx.room3.Entity
-import androidx.room3.ForeignKey
-import androidx.room3.PrimaryKey
-import java.io.File
+import android.net.InetAddresses
 
+/**
+ * SshLnkConf
+ * @param host Unsigned int, input: `a: Int; SshLnkConf(...a.toUInt()...)`
+ */
+class SshLnkConf(
 
-data class SshLnkConf(
+    id: Int?, name: String?, trust: Boolean?,
 
+    var host: UInt,
 
-): LnkConf();
+    var port: Int,
+
+    var user: String,
+
+    var pwd: String,
+
+    var localPort: Int,
+
+): LnkConf(id, name, trust);

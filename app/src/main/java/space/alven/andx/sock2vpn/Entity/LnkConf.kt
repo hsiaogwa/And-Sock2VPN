@@ -7,7 +7,12 @@ import androidx.room3.PrimaryKey
 import java.io.File
 
 
-open class LnkConf(
+abstract class LnkConf(
 
+    val id: Int?,
 
-)
+    var name: String?,
+
+    var trust: Boolean?,
+) {
+}

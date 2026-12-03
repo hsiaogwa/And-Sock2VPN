@@ -14,12 +14,12 @@ import androidx.room3.PrimaryKey
 data class Link(
 
     @PrimaryKey(autoGenerate = true)
-    open var id: Int = 0,
+    var id: Int = 0,
 
-    open var name: String = "",
+    var name: String = "",
 
-    open var type: Int = 0,
+    var type: Int = 0,
 
     @ColumnInfo(defaultValue = "0")
-    open val trust: Boolean = false
+    val trust: Boolean = false
 )
