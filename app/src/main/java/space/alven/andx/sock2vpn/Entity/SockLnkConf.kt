@@ -3,6 +3,9 @@ package space.alven.andx.sock2vpn.Entity
 import java.io.File
 
 class SockLnkConf(
+
+    id: Int?, name: String?, trust: Boolean?,
+
     var host: String,
     var port: Int,
     var user: String,
@@ -11,7 +14,7 @@ class SockLnkConf(
     val privateKeyPassphrase: String?,
     var localPort: Int?
 
-): LnkConf() {
+): LnkConf(id, name, trust) {
 }
 /*
 var host: String;

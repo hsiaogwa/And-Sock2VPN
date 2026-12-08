@@ -1,5 +1,6 @@
 package space.alven.andx.sock2vpn.Activity
 
+import android.content.Intent
 import android.net.VpnService
 import android.os.Bundle
 import android.view.Menu
@@ -11,6 +12,7 @@ import com.google.android.material.snackbar.Snackbar
 
 import space.alven.andx.sock2vpn.R
 import space.alven.andx.sock2vpn.Adapter.MainAdapter
+import space.alven.andx.sock2vpn.Dao.LinkDao
 import space.alven.andx.sock2vpn.Entity.LnkConf
 import space.alven.andx.sock2vpn.Entity.SshLnkConf
 import space.alven.andx.sock2vpn.Service.SshVpnService
@@ -19,6 +21,8 @@ import space.alven.andx.sock2vpn.databinding.ActivityMainBinding
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding;
+
+    private lateinit var currentConf: LnkConf;
 
     private var vs: SshVpnService? = null;
     private var isBound: Boolean = false;
@@ -55,10 +59,11 @@ class MainActivity : AppCompatActivity() {
         binding.mainContainer.setCurrentItem(1, false);
 
         // bind floating button event
-        binding.fab.setOnClickListener { view ->
-            Snackbar.make(view, "Replace with your own action", Snackbar.LENGTH_LONG)
+        binding.fab.setOnClickListener { view -> // TODO
+            val intent: Intent =
+/*            Snackbar.make(view, "Replace with your own action", Snackbar.LENGTH_LONG)
                 .setAction("Action", null)
-                .setAnchorView(R.id.fab).show();
+                .setAnchorView(R.id.fab).show();*/
         }
 
     }
@@ -101,19 +106,19 @@ class MainActivity : AppCompatActivity() {
         }
     private var pendingLink: SshLnkConf? = null
 
-    private fun autolnk(v: View) {
-/*        var vpnService: SshVpnService; // TODO bind btn n load conf
-        val link : LnkConf = null;*//* TODO 取得你的 SshLnkConf *//*
-        pendingLink = link;
+/*    private fun autolnk(v: View) {
+        var vpnService: SshVpnService; // TODO bind btn n load conf
+        // TODO 取得你的 SshLnkConf
+        pendingLink = (SshLnkConf)currentConf;
 
         val permissionIntent = VpnService.prepare(this)
         if (permissionIntent != null) {
             vpnPermissionLauncher.launch(permissionIntent)
         } else {
-            vpnService?.startTunnel(link);
-        }*/
+            vpnService?.startTunnel((SshLnkConf)currentConf);
+        }
 
-    }
+    }*/
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         // Inflate the menu; this adds items to the action bar if it is present.

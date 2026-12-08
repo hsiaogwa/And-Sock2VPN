@@ -115,7 +115,7 @@ public class SshMngr(
 
         try {
             client.addHostKeyVerifier(PromiscuousVerifier());
-            client.connect(link.host, link.port);
+            client.connect(link.host.toString(), link.port);
 
             this.auth(client);
 
@@ -140,12 +140,12 @@ public class SshMngr(
 
             val keys = if (link.privateKeyPassphrase != null) {
                 client.loadKeys(
-                    link.privateKey.absolutePath,
-                    link.privateKeyPassphrase
+                    link.privateKey!!.absolutePath,
+                    link.privateKeyPassphrase!!.absolutePath
                 )
             } else {
                 client.loadKeys(
-                    link.privateKey.absolutePath
+                    link.privateKey!!.absolutePath
                 )
             }
 

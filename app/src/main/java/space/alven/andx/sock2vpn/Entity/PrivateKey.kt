@@ -5,6 +5,8 @@ import java.io.File
 
 class PrivateKey(
 
+    var id: Int,
+    var name: String,
     var strUri: String? = null,
     var uri: Uri? = null,
     var file: File? = null,

@@ -1,6 +1,8 @@
 package space.alven.andx.sock2vpn.Entity
 
 import android.net.InetAddresses
+import android.net.Uri
+import java.io.File
 
 /**
  * SshLnkConf
@@ -20,4 +22,8 @@ class SshLnkConf(
 
     var localPort: Int,
 
-): LnkConf(id, name, trust);
+    var privateKey: File?,
+
+    var privateKeyPassphrase: File?,
+
+    ): LnkConf(id, name, trust) {};

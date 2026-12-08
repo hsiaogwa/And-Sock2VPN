@@ -21,6 +21,6 @@ interface LinkDao {
     @Query("SELECT * FROM Link WHERE id = :id")
     fun observeLink(id: Int): Flow<Link?>;
 
-    @Query("SELECT * FROM Link")
-    fun fetchLink(): Flow<Link?>;
+    @Query("SELECT * FROM Link WHERE del = 0")
+    fun fetch(): Flow<Link?>;
 }
