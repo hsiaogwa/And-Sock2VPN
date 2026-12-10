@@ -9,10 +9,10 @@ import java.io.File
 
 abstract class LnkConf(
 
-    val id: Int?,
+    open val id: Int?,
 
-    var name: String?,
+    open val name: String?,
 
-    var trust: Boolean?,
+    open val trust: Boolean?,
 ) {
 }

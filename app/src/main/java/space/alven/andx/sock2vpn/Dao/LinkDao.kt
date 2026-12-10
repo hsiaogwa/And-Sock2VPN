@@ -4,6 +4,7 @@ import androidx.room3.Dao
 import androidx.room3.Query
 import kotlinx.coroutines.flow.Flow
 import space.alven.andx.sock2vpn.Dao.DBT.Link
+import space.alven.andx.sock2vpn.Dao.DBT.SshLink
 
 @Dao
 interface LinkDao {
@@ -23,4 +24,9 @@ interface LinkDao {
 
     @Query("SELECT * FROM Link WHERE del = 0")
     fun fetch(): Flow<Link?>;
+
+    @Query("""
+        SELECT * FROM SshLink WHERE id = :id
+        """)
+    fun observeSsh(id: Int): Flow<SshLink?>
 }

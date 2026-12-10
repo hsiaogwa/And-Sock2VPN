@@ -1,115 +1,101 @@
 package space.alven.andx.sock2vpn.Service
 
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Intent
 import android.net.VpnService
+import android.os.Build
+import android.os.IBinder
+import androidx.core.app.NotificationCompat
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 
-import space.alven.andx.sock2vpn.Brain.SshMngr
-import space.alven.andx.sock2vpn.Brain.VpnForward
+import space.alven.andx.sock2vpn.Brain.TunnelCoordinator
 import space.alven.andx.sock2vpn.Entity.SshLnkConf
 
-class SshVpnService: VpnService() {
-
-    private val serviceScope =
-        CoroutineScope(SupervisorJob() + Dispatchers.IO);
-
-    private var sshMngr: SshMngr? = null;
-    private var vpnForward: VpnForward? = null;
-    private var startJob: Job? = null;
-
-    @Synchronized
-    fun startTunnel(link: SshLnkConf) {
-        if (startJob?.isActive == true) return;
-
-        startJob = serviceScope.launch {
-            val forward = VpnForward();
-            val ssh = SshMngr(link, this@SshVpnService, forward);
-
-            // 由服務建立並持有兩個物件
-            sshMngr = ssh;
-            vpnForward = forward;
-
-            try {
-                // 1. 啟動 SSH 連線管理
-                ssh.start(this@SshVpnService.serviceScope);
-
-                // 2. 等待 SOCKS5 監聽端點確實可用
-                ssh.awaitSocksReady();
-
-                // 3. 建立 TUN，啟動 hev 引擎
-                forward.start(
-                    vpnService = this@SshVpnService,
-                    socksHost = "127.0.0.1",
-                    socksPort = 1080
-                );
-            } finally {
-                // 不論正常結束或發生錯誤，都清理資源
-                withContext(NonCancellable) {
-                    runCatching { forward.stop() }
-                    runCatching { ssh.stop() }
-                }
-
-                if (sshMngr === ssh) sshMngr = null;
-                if (vpnForward === forward) vpnForward = null;
-            }
-        }
+class SshVpnService : VpnService() {
+    companion object {
+        const val ACTION_STOP = "space.alven.andx.sock2vpn.action.STOP"
+        private const val CHANNEL_ID = "ssh_vpn"
+        private const val NOTIFICATION_ID = 1001
     }
 
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private lateinit var coordinator: TunnelCoordinator
+    private val binder = LocalBinder()
 
-    @Synchronized
+    override fun onCreate() {
+        super.onCreate()
+        createNotificationChannel()
+        coordinator = TunnelCoordinator(this, serviceScope)
+    }
+
+    fun startTunnel(conf: SshLnkConf) {
+        startForeground(NOTIFICATION_ID, buildNotification("Connecting"))
+        coordinator.start(conf)
+    }
+
     fun stopTunnel() {
-        startJob?.cancel();
-        sshMngr?.stop();
-        /*
-        serviceScope.launch {
-            vpnForward?.stop();
-            sshMngr?.stop();
+        coordinator.stop()
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    fun tunnelState() = coordinator.state
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            stopTunnel()
+            stopSelfResult(startId)
+            return START_NOT_STICKY
         }
-        */
-        val forward = vpnForward;
-        if (forward != null) {
-            serviceScope.launch {
-                runCatching {
-                    forward.stop();
-                    sshMngr?.stop();
-                }
-            }
-        }
+        return START_NOT_STICKY
     }
 
     override fun onDestroy() {
-        startJob?.cancel();
-        sshMngr?.stop();
-
-        // 先要求停止 Native 引擎，再取消服務的工作
-        val forward = vpnForward;
-        if (forward != null) {
-            kotlinx.coroutines.runBlocking {
-                withContext(NonCancellable + Dispatchers.IO) {
-                    runCatching { forward.stop() };
-                }
+        runBlocking {
+            withContext(NonCancellable + Dispatchers.IO) {
+                if (::coordinator.isInitialized) coordinator.stopAndJoin()
             }
         }
-
-        serviceScope.cancel();
-        super.onDestroy();
+        serviceScope.cancel()
+        super.onDestroy()
     }
 
-    private val binder = LocalBinder();
+    override fun onBind(intent: Intent): IBinder = binder
+
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                "SSH VPN",
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = "SSH VPN tunnel status"
+                setShowBadge(false)
+            }
+            getSystemService(NotificationManager::class.java)
+                .createNotificationChannel(channel)
+        }
+    }
+
+    private fun buildNotification(status: String): Notification =
+        NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.stat_sys_warning)
+            .setContentTitle("Sock2Vpn")
+            .setContentText(status)
+            .setOngoing(true)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .build()
 
     inner class LocalBinder : android.os.Binder() {
-        fun getService(): SshVpnService = this@SshVpnService;
+        fun getService(): SshVpnService = this@SshVpnService
     }
-
-    override fun onBind(intent: android.content.Intent): android.os.IBinder {
-        return binder;
-    }
-
 }

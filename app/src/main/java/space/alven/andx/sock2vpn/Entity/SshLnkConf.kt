@@ -1,29 +1,17 @@
 package space.alven.andx.sock2vpn.Entity
 
-import android.net.InetAddresses
-import android.net.Uri
 import java.io.File
 
-/**
- * SshLnkConf
- * @param host Unsigned int, input: `a: Int; SshLnkConf(...a.toUInt()...)`
- */
-class SshLnkConf(
-
-    id: Int?, name: String?, trust: Boolean?,
-
-    var host: UInt,
-
-    var port: Int,
-
-    var user: String,
-
-    var pwd: String,
-
-    var localPort: Int,
-
-    var privateKey: File?,
-
-    var privateKeyPassphrase: File?,
-
-    ): LnkConf(id, name, trust) {};
+data class SshLnkConf(
+    override val id: Int? = null,
+    override val name: String? = null,
+    override val trust: Boolean? = false,
+    val host: String,
+    val port: Int = 22,
+    val user: String,
+    val password: String? = null,
+    val localPort: Int = 1080,
+    val privateKey: File? = null,
+    val privateKeyPassphrase: String? = null,
+    val hostKeyFingerprint: String? = null
+) : LnkConf(id, name, trust)
